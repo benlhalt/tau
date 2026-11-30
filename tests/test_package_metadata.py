@@ -33,7 +33,10 @@ def test_current_version_has_release_notes() -> None:
     )
     release_notes = json.loads(RELEASE_NOTES_SOURCE_PATH.read_text(encoding="utf-8"))
 
-    assert any(entry["version"] == pyproject["project"]["version"] for entry in release_notes)
+    # Fork builds may append a PEP 440 local version segment (e.g.
+    # ``0.4.12+benlhalt.1``); release notes track the upstream base version.
+    base_version = pyproject["project"]["version"].split("+", 1)[0]
+    assert any(entry["version"] == base_version for entry in release_notes)
 
 
 def test_wheel_includes_release_notes_package_data(tmp_path: Path) -> None:
